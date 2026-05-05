@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelBooking API - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .header h1 {
+            color: #667eea;
+        }
+        .token-info {
+            background: #f0f2f5;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 12px;
+            max-width: 400px;
+            word-break: break-all;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #5a67d8;
+        }
+        .btn-danger {
+            background: #e53e3e;
+        }
+        .btn-danger:hover {
+            background: #c53030;
+        }
+        .btn-success {
+            background: #48bb78;
+        }
+        .btn-success:hover {
+            background: #38a169;
+        }
+        .response {
+            background: #1e1e2e;
+            color: #50fa7b;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow: auto;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .tab {
+            background: none;
+            color: #718096;
+            padding: 10px 20px;
+            width: auto;
+            margin-top: 0;
+        }
+        .tab.active {
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+            border-radius: 0;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .flex-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .flex-buttons button {
+            flex: 1;
+        }
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div>
+            <h1>TravelBooking API</h1>
+            <p>Systeme d'authentification JWT</p>
+        </div>
+        <div class="token-info">
+            <strong>Token actuel:</strong><br>
+            <span id="tokenStatus">Aucun token</span>
+            <div style="margin-top: 10px;">
+                <button onclick="clearToken()" style="width: auto; padding: 5px 10px;">Effacer</button>
+                <button onclick="decodeToken()" style="width: auto; padding: 5px 10px;">Decoder</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div>
+            <div class="card">
+                <div class="tabs">
+                    <button class="tab active" onclick="showTab('login')">Connexion</button>
+                    <button class="tab" onclick="showTab('register')">Inscription</button>
+                </div>
+
+                <div id="loginTab" class="tab-content active">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="loginEmail" placeholder="exemple@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Mot de passe</label>
+                        <input type="password" id="loginPassword" placeholder="123456">
+                    </div>
+                    <button class="btn-success" onclick="login()">Se connecter</button>
+                    <div id="loginResponse" class="response"></div>
+                </div>
+
+                <div id="registerTab" class="tab-content">
+                    <div class="form-group">
+                        <label>Nom complet</label>
+                        <input type="text" id="regName" placeholder="Jean Dupont">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="regEmail" placeholder="jean@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Mot de passe</label>
+                        <input type="password" id="regPassword" placeholder="123456">
+                    </div>
+                    <button onclick="register()">S'inscrire</button>
+                    <div id="registerResponse" class="response"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Gestion des tokens</h2>
+                <div class="flex-buttons">
+                    <button onclick="refreshToken()">Rafraichir token</button>
+                    <button class="btn-danger" onclick="logout()">Deconnexion</button>
+                </div>
+                <div id="refreshResponse" class="response"></div>
+                <div id="logoutResponse" class="response"></div>
+            </div>
+        </div>
+
+        <div>
+            <div class="card">
+                <h2>Mon profil</h2>
+                <button onclick="getProfile()">Charger mon profil</button>
+                <div id="profileResponse" class="response"></div>
+            </div>
+
+            <div class="card">
+                <h2>Administration</h2>
+                <button onclick="getOffers()">Voir les offres de voyage</button>
+                <div id="adminResponse" class="response"></div>
+                <div style="margin-top: 15px; padding: 10px; background: #fef5e7; border-radius: 8px;">
+                    <p style="font-size: 13px;"><strong>Pour devenir administrateur:</strong></p>
+                    <code style="font-size: 11px;">
+                        curl -X POST http://localhost:4000/api/admin/make-admin/votre@email.com
+                    </code>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Decodeur JWT</h2>
+                <div id="decodedResponse" class="response">Aucun token a decoder</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentToken = localStorage.getItem('accessToken');
+
+function updateTokenDisplay() {
+    const tokenSpan = document.getElementById('tokenStatus');
+    if (currentToken) {
+        tokenSpan.innerHTML = currentToken.substring(0, 50) + '...';
+    } else {
+        tokenSpan.innerHTML = 'Aucun token';
+    }
+}
+
+function showTab(tabName) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('loginTab').classList.remove('active');
+    document.getElementById('registerTab').classList.remove('active');
+    document.getElementById(tabName + 'Tab').classList.add('active');
+}
+
+async function apiCall(url, method, body = null, needAuth = false) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (needAuth && currentToken) {
+        headers['Authorization'] = 'Bearer ' + currentToken;
+    }
+    
+    const options = { method, headers };
+    if (body) {
+        options.body = JSON.stringify(body);
+    }
+    
+    const response = await fetch(url, options);
+    const data = await response.json();
+    return { status: response.status, data };
+}
+
+async function register() {
+    const fullName = document.getElementById('regName').value;
+    const email = document.getElementById('regEmail').value;
+    const password = document.getElementById('regPassword').value;
+    
+    if (!fullName || !email || !password) {
+        document.getElementById('registerResponse').innerHTML = '{"error":"Tous les champs sont requis"}';
+        return;
+    }
+    
+    const result = await apiCall('/api/register', 'POST', { fullName, email, password });
+    document.getElementById('registerResponse').innerHTML = JSON.stringify(result.data, null, 2);
+    
+    if (result.data.accessToken) {
+        currentToken = result.data.accessToken;
+        localStorage.setItem('accessToken', currentToken);
+        updateTokenDisplay();
+    }
+}
+
+async function login() {
+    const email = document.getElementById('loginEmail').value;
+    const password = document.getElementById('loginPassword').value;
+    
+    if (!email || !password) {
+        document.getElementById('loginResponse').innerHTML = '{"error":"Email et mot de passe requis"}';
+        return;
+    }
+    
+    const result = await apiCall('/api/login', 'POST', { email, password });
+    document.getElementById('loginResponse').innerHTML = JSON.stringify(result.data, null, 2);
+    
+    if (result.data.accessToken) {
+        currentToken = result.data.accessToken;
+        localStorage.setItem('accessToken', currentToken);
+        updateTokenDisplay();
+    }
+}
+
+async function getProfile() {
+    if (!currentToken) {
+        document.getElementById('profileResponse').innerHTML = '{"error":"Connectez-vous d\'abord"}';
+        return;
+    }
+    
+    const result = await apiCall('/api/profile', 'GET', null, true);
+    document.getElementById('profileResponse').innerHTML = JSON.stringify(result.data, null, 2);
+}
+
+async function refreshToken() {
+    const result = await apiCall('/api/refresh', 'POST');
+    document.getElementById('refreshResponse').innerHTML = JSON.stringify(result.data, null, 2);
+    
+    if (result.data.accessToken) {
+        currentToken = result.data.accessToken;
+        localStorage.setItem('accessToken', currentToken);
+        updateTokenDisplay();
+    }
+}
+
+async function logout() {
+    const result = await apiCall('/api/logout', 'POST');
+    document.getElementById('logoutResponse').innerHTML = JSON.stringify(result.data, null, 2);
+    
+    currentToken = null;
+    localStorage.removeItem('accessToken');
+    updateTokenDisplay();
+}
+
+async function getOffers() {
+    if (!currentToken) {
+        document.getElementById('adminResponse').innerHTML = '{"error":"Connectez-vous d\'abord"}';
+        return;
+    }
+    
+    const result = await apiCall('/api/admin/offers', 'GET', null, true);
+    document.getElementById('adminResponse').innerHTML = JSON.stringify(result.data, null, 2);
+}
+
+function clearToken() {
+    currentToken = null;
+    localStorage.removeItem('accessToken');
+    updateTokenDisplay();
+    document.getElementById('decodedResponse').innerHTML = 'Token efface';
+}
+
+function decodeToken() {
+    if (!currentToken) {
+        document.getElementById('decodedResponse').innerHTML = '{"error":"Aucun token a decoder"}';
+        return;
+    }
+    
+    try {
+        const parts = currentToken.split('.');
+        const header = JSON.parse(atob(parts[0]));
+        const payload = JSON.parse(atob(parts[1]));
+        const isExpired = Date.now() > payload.exp * 1000;
+        
+        document.getElementById('decodedResponse').innerHTML = JSON.stringify({
+            header: header,
+            payload: payload,
+            userId: payload.userId,
+            email: payload.email,
+            role: payload.role,
+            expireLe: new Date(payload.exp * 1000).toLocaleString(),
+            estValide: !isExpired
+        }, null, 2);
+    } catch (error) {
+        document.getElementById('decodedResponse').innerHTML = '{"error":"Token invalide"}';
+    }
+}
+
+updateTokenDisplay();
+</script>
+</body>
+</html>

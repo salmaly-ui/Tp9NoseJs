@@ -1,0 +1,15 @@
+{
+  "name": "travel-booking-auth",
+  "version": "1.0.0",
+  "description": "API d'authentification",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cookie-parser": "^1.4.6",
+    "jsonwebtoken": "^9.0.2",
+    "bcryptjs": "^2.4.3"
+  }
+}
